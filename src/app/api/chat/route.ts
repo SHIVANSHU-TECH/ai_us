@@ -10,7 +10,6 @@ import { getSystemPrompt } from "@/lib/system-prompt";
 import { getConsultSystemPrompt } from "@/lib/consult-prompt";
 import { buildConversationDirectives } from "@/lib/prompt-extras";
 import {
-  getFirebaseAdminStatus,
   isFirebaseAdminConfigured,
   verifyIdToken,
 } from "@/lib/firebase/admin";
@@ -88,6 +87,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
     }
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
     const mode = body.mode === "consult" ? "consult" : "resume";
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message) {
@@ -119,20 +121,23 @@ export async function POST(req: Request) {
     const idToken = authHeader.startsWith("Bearer ")
       ? authHeader.slice(7).trim()
       : null;
-    const hasBearer = Boolean(idToken);
-    const decoded =
-      hasBearer && isFirebaseAdminConfigured()
-        ? await verifyIdToken(idToken!)
-        : null;
+    if (authHeader && !idToken) {
+      return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+    }
+    if (idToken && !isFirebaseAdminConfigured()) {
+      return NextResponse.json({ error: "Sign-in verification unavailable. Please try again later." }, { status: 503 });
+    }
+    const decoded = idToken ? await verifyIdToken(idToken) : null;
+    if (idToken && !decoded?.uid) {
+      return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+    }
 
-    // Soft paywall: only for truly anonymous requests (no Google Bearer token).
-    // Never lock out signed-in users if Admin verify is missing/misconfigured on Vercel.
     const cookieHeader = req.headers.get("cookie") || "";
     const freeCookieMatch = cookieHeader.match(
       new RegExp(`(?:^|;\\s*)${FREE_CHAT_COOKIE}=(\\d+)`)
     );
     const freeUsed = parseFreeCount(freeCookieMatch?.[1]);
-    if (!hasBearer && freeUsed >= FREE_CHAT_LIMIT) {
+    if (!decoded?.uid && freeUsed >= FREE_CHAT_LIMIT) {
       return NextResponse.json(
         {
           error:
@@ -243,18 +248,8 @@ export async function POST(req: Request) {
     // Persist when signed in + admin configured
     let persisted = false;
     let persistSkipReason: string | null = null;
-    const adminStatus = getFirebaseAdminStatus();
-
-    if (!hasBearer) {
+    if (!decoded?.uid) {
       persistSkipReason = "anonymous";
-    } else if (!adminStatus.configured) {
-      persistSkipReason = "admin_not_configured";
-      console.error(
-        "[api/chat] Firestore save skipped: set FIREBASE_SERVICE_ACCOUNT_JSON on the server"
-      );
-    } else if (!decoded?.uid) {
-      persistSkipReason = "token_verify_failed";
-      console.error("[api/chat] Firestore save skipped: ID token verify failed");
     } else {
       const userMsg = createMessage("user", message);
       const assistantMsg = createMessage("assistant", answer);
@@ -323,7 +318,7 @@ export async function POST(req: Request) {
       persistSkipReason,
     });
 
-    if (!hasBearer) {
+    if (!decoded?.uid) {
       const nextCount = freeUsed + 1;
       res.cookies.set(FREE_CHAT_COOKIE, String(nextCount), {
         httpOnly: true,
@@ -332,7 +327,7 @@ export async function POST(req: Request) {
         path: "/",
         maxAge: 60 * 60 * 24 * 365,
       });
-    } else if (decoded) {
+    } else {
       // Clear anon counter once a verified Google session is chatting.
       res.cookies.set(FREE_CHAT_COOKIE, "0", {
         httpOnly: true,

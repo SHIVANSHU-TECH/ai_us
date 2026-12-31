@@ -7,7 +7,7 @@ export function buildCoreProfile(): string {
   return [
     `${k.profile.name} | ${k.profile.title} | ${k.profile.location}`,
     k.profile.resumeSummary,
-    `Contact: ${k.profile.email} | ${k.profile.phone} | ${k.profile.portfolio} | ${k.profile.github}`,
+    `Contact: ${k.profile.email} | ${k.profile.portfolio} | ${k.profile.github}`,
     `Education: ${edu.degree}, ${edu.school} (${edu.period}), CGPA ${edu.cgpa}`,
     "Roles: Binary Geckos (Full Stack, Apr 2026–Present, 30+ healthcare sites, React/Stripe/GA4); Arora Innovation/Cosmiron (Full Stack, Dec 2025–Mar 2026, React/Node/AWS/CI-CD); CollegeXConnect Founder (Jun 2024–Present, 3k+ users, 250k+ visitors, Next.js/Node/MongoDB/Firebase); Tikk18; Vital-Vistara; Salesforce intern.",
     "Projects: CompanyBrain RAG (~1.3s retrieval); AI Voice Assistant Electron/Gemini (~65% fewer repetitive actions); ApplyAI resume screening; ClientScout AI (https://clientscout.in); plus portfolio builds AlphaFind, Automate Work, Browsy, OneCircle, Circulation, Promptie, Halcyon Desk.",
