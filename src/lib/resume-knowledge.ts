@@ -15,7 +15,6 @@ export const resumeKnowledge = {
     resumeSummary:
       "Experienced in building AI-powered applications, scalable full-stack platforms, REST APIs, RAG systems, workflow automation, and cloud-native applications using Next.js, Node.js, FastAPI, AWS, and LLM APIs.",
     email: "shivanshushukla2022@gmail.com",
-    phone: "+91-9560137315",
     portfolio: "https://shivanshushukla.vercel.app",
     github: "https://github.com/shivanshu-tech",
     linkedin: "https://www.linkedin.com/in/shivanshu-shukla-3626322b5/",
@@ -616,7 +615,7 @@ export function buildKnowledgeContext(): string {
     `PROFILE: ${k.profile.name} — ${k.profile.title}`,
     `LOCATION: ${k.profile.location}`,
     `SUMMARY: ${k.profile.resumeSummary}`,
-    `CONTACT: ${k.profile.email} | ${k.profile.phone} | ${k.profile.portfolio} | ${k.profile.github}`,
+    `CONTACT: ${k.profile.email} | ${k.profile.portfolio} | ${k.profile.github}`,
     "",
     "EDUCATION:",
     ...k.education.map(

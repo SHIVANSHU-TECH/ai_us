@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { resumeKnowledge } from "@/lib/resume-knowledge";
-import { Check, Copy, ExternalLink, Mail, Phone } from "lucide-react";
+import { Check, Copy, ExternalLink, Mail } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 async function copyText(value: string) {
@@ -68,14 +68,7 @@ export function ProfilePanel() {
               copied={copied === "email"}
               onCopy={() => onCopy("email", p.email)}
             />
-            <LinkRow
-              label="Phone"
-              value={p.phone}
-              href={`tel:${p.phone}`}
-              icon={<Phone size={12} />}
-              copied={copied === "phone"}
-              onCopy={() => onCopy("phone", p.phone)}
-            />
+
           </div>
         </div>
       </div>
